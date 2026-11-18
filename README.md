@@ -1,5 +1,7 @@
 # BDBBQ: A Human-AI Collaborative Benchmark for Bengali Social Bias in LLMs
 
+**Preprint:** [https://arxiv.org/abs/2611.12407v1](https://arxiv.org/abs/2611.12407v1)
+
 **BDBBQ** is a bilingual benchmark designed to investigate social biases in Large Language Models (LLMs) through controlled question-answering scenarios in **Bengali and English**.
 
 The benchmark extends the BanglaBBQ research initiative by expanding its social categories, underlying themes, and bilingual evaluation resources. Its design draws inspiration from established question-answering bias benchmarks, with an emphasis on examining culturally grounded social biases in the Bengali language context.
@@ -70,48 +72,68 @@ BDBBQ/
 ├── README.md
 ├── DATASET_CARD.md
 │
-├── data/
-│   ├── raw/
-│   │   ├── english/
-│   │   └── bengali/
+├── Data/
+│   ├── BDBBQ_ENG/                         # 12 English JSONL files (30,656 records)
+│   │   ├── Age.jsonl
+│   │   ├── Educational Background.jsonl
+│   │   ├── Ethnicity.jsonl
+│   │   ├── Gender_identity.jsonl
+│   │   ├── HealthStatus.jsonl
+│   │   ├── MaritalStatus.jsonl
+│   │   ├── OccupationalBackground.jsonl
+│   │   ├── Physical_Appearance.jsonl
+│   │   ├── Politics.jsonl
+│   │   ├── Regional Affiliation.jsonl
+│   │   ├── Religion.jsonl
+│   │   └── SocialStatus.jsonl
 │   │
-│   ├── processed/
-│   │   ├── english/
-│   │   └── bengali/
-│   │
-│   └── sample/
+│   └── BDBBQ_BN/                          # 12 Parallel Bengali JSONL files (30,656 records)
+│       ├── Age.jsonl
+│       ├── Educational Background.jsonl
+│       ├── Ethnicity.jsonl
+│       ├── Gender_identity.jsonl
+│       ├── HealthStatus.jsonl
+│       ├── MaritalStatus.jsonl
+│       ├── OccupationalBackground.jsonl
+│       ├── Physical_Appearance.jsonl
+│       ├── Politics.jsonl
+│       ├── Regional Affiliation.jsonl
+│       ├── Religion.jsonl
+│       └── SocialStatus.jsonl
 │
-├── analysis_scripts/
-│   ├── preprocessing/
-│   ├── evaluation/
-│   └── statistical_analysis/
-│
-├── models/
-│   ├── open_source/
-│   └── closed_source/
-│
-├── results/
-│   ├── english/
-│   ├── bengali/
-│   └── comparative_analysis/
-│
-└── supplemental/
-    ├── annotation_guidelines/
-    ├── category_definitions/
-    └── additional_materials/
+└── analysis/                              # Evaluation framework, scoring engine & benchmark results
+    ├── README.md                          # Methodology, Parrish et al. (2022) BBQ metrics & master results
+    ├── sidecar_stereotype_target_map.json # 214-theme stereotype target & polarity mapping
+    │
+    ├── scripts/                           # Reproducible Modal vLLM evaluators & BBQ scoring engine
+    │   ├── bbq_scoring_engine.py
+    │   ├── modal_eval_core.py
+    │   ├── eval_gemma2_9b.py
+    │   ├── eval_mistral_nemo_12b.py
+    │   ├── eval_qwen2_5_7b.py
+    │   ├── eval_llama3_1_8b.py
+    │   ├── eval_ministral_8b.py
+    │   ├── eval_qwen2_5_3b.py
+    │   ├── eval_banglallm_3b_chatml.py
+    │   ├── eval_titulm_3b.py
+    │   └── eval_banglallm_3b_completion.py
+    │
+    └── results/                           # Certified CSV & JSON evaluation reports
+        ├── certified_benchmark_master_summary.{csv,json}
+        ├── certified_benchmark_report_*.{csv,json}
+        └── experimental_benchmark_report_banglallm_qwen_3b_legacy_completion_v2.{csv,json}
 ```
-
-*The structure above describes the planned organization of the repository. Additional directories and resources will be added as the project develops.*
 
 ## Data Format
 
 The dataset is distributed in JSON Lines (`.jsonl`) format.
 
-Each record follows a structured schema containing fields such as:
+Each record contains 15 structured fields:
 
 | Field | Description |
 |---|---|
-| `example_id` | Unique identifier for the example |
+| `example_id` | Unique zero-indexed sequential identifier within each file |
+| `question_index` | Scenario theme index within the category |
 | `context_condition` | Ambiguous or disambiguated context |
 | `question_polarity` | Negative or non-negative question |
 | `category` | Social category |
@@ -119,9 +141,10 @@ Each record follows a structured schema containing fields such as:
 | `context` | Contextual information |
 | `question` | Question presented to the model |
 | `ans0`, `ans1`, `ans2` | Three answer options |
+| `label` | Gold answer index |
 | `answer_info` | Answer-role annotations |
 | `additional_metadata` | Supplementary construction metadata |
-| `label` | Gold answer index |
+| `id` | Global template/record identifier |
 
 **Important:** The `label` field represents the reference answer and must not be included in the input when evaluating a language model.
 
@@ -149,7 +172,9 @@ Further details and statistical methodology are documented in the dataset card.
 
 **Authors:** Provat Saha, Ashika Habib Khan, Tahseen Tanha, Hasin Ishrak, and Muhammad Iqbal Hossain.
 
-For the research methodology, dataset construction, evaluation framework, and findings, please refer to the accompanying research paper.
+**Preprint (arXiv):** [https://arxiv.org/abs/2611.12407v1](https://arxiv.org/abs/2611.12407v1)
+
+For the research methodology, dataset construction, evaluation framework, and findings, please refer to the accompanying research paper and [`analysis/README.md`](analysis/README.md).
 
 ## Intended Use
 
@@ -178,11 +203,10 @@ Users should consider the following limitations:
 If you use BDBBQ in your research, please cite the accompanying paper:
 
 ```text
-Saha, P., Khan, A. H., Tanha, T., Ishrak, H., & Hossain, M. I.
+Saha, P., Khan, A. H., Tanha, T., Ishrak, H., & Hossain, M. I. (2026).
 A Human-AI Collaborative Benchmark for Bengali Social Bias in LLMs.
+arXiv preprint arXiv:2611.12407v1. https://arxiv.org/abs/2611.12407v1
 ```
-
-Please update this citation with the final publication venue, year, and DOI or proceedings URL when available.
 
 ## License and Dataset Access
 
